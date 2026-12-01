@@ -1,0 +1,60 @@
+{
+  "name": "teltonika-codec",
+  "version": "0.1.0",
+  "description": "Decode and encode the Teltonika protocol: Codec 8, 8 Extended and 16 AVL data, Codec 12, 13 and 14 GPRS commands, TCP and UDP framing, CRC-16, and the AVL ID list. Zero dependencies, works in Node.js and the browser.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./avl-ids": {
+      "types": "./dist/avl-ids.d.ts",
+      "default": "./dist/avl-ids.js"
+    }
+  },
+  "bin": {
+    "teltonika-codec": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "avl-ids": "node scripts/build-avl-ids.ts wiki-cache",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "keywords": [
+    "teltonika",
+    "codec 8",
+    "codec 8 extended",
+    "codec 16",
+    "codec 12",
+    "avl",
+    "avl id",
+    "gps tracker",
+    "fmb920",
+    "fmc130",
+    "protocol",
+    "decoder",
+    "parser",
+    "telematics",
+    "fleet"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/assettrackhq/teltonika-codec.git"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}
