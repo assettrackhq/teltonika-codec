@@ -19,9 +19,10 @@ export interface AvlIdEntry {
 
 export const avlIds: readonly AvlIdEntry[] = data as unknown as readonly AvlIdEntry[];
 
-/** All entries for the id; when model is given, entries listing that model first (exact match, case-insensitive). */
+/** All entries for the id, most widely used first; when model is given, entries listing that model come first (exact match, case-insensitive). */
 export function lookupAvlId(id: number, model?: string): AvlIdEntry[] {
-  const entries = avlIds.filter((entry) => entry.id === id);
+  // Without a model, the entry shared by the most models (usually the FMB family) comes first.
+  const entries = avlIds.filter((entry) => entry.id === id).sort((a, b) => b.models.length - a.models.length);
   if (model === undefined) return entries;
   const wanted = model.toLowerCase();
   return entries

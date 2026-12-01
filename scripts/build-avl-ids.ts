@@ -167,7 +167,14 @@ for (const file of files) {
       const group = cells.length > 10 ? optionalText(cells[10]) : undefined;
 
       for (const id of ids) {
-        const key = `${id}|${name}|${bytes}|${type}`;
+        // Rows merge across device pages unless their scaling contradicts (e.g. Axis X is mG on FMB, 0.001 G on TFT100).
+        const base = `${id}|${name}|${bytes}|${type}`;
+        const same = byKey.get(base);
+        const conflicts =
+          same !== undefined &&
+          ((same.multiplier !== undefined && multiplier !== undefined && same.multiplier !== multiplier) ||
+            (same.units !== undefined && units !== undefined && same.units !== units));
+        const key = conflicts ? `${base}|${multiplier ?? ''}|${units ?? ''}` : base;
         const existing = byKey.get(key);
         if (existing === undefined) {
           const entry: AvlIdEntry = { id, name, bytes, type, models };

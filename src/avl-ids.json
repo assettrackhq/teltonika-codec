@@ -205,6 +205,27 @@
   },
   {
     "id": 6,
+    "name": "Analog Input 2",
+    "bytes": "2",
+    "type": "Unsigned",
+    "models": [
+      "FMB110",
+      "FMB120",
+      "FMB122",
+      "FMB130",
+      "FMB140",
+      "FMC130",
+      "FMM130",
+      "FMU130"
+    ],
+    "min": 0,
+    "max": 65535,
+    "multiplier": 0.001,
+    "units": "mV",
+    "group": "Permanent I/O elements"
+  },
+  {
+    "id": 6,
     "name": "Dallas Temperature 5",
     "bytes": "2",
     "type": "Signed",
@@ -294,6 +315,41 @@
     "max": 65535,
     "multiplier": 0.001,
     "units": "V",
+    "group": "Permanent I/O elements"
+  },
+  {
+    "id": 9,
+    "name": "Analog Input 1",
+    "bytes": "2",
+    "type": "Unsigned",
+    "models": [
+      "FMB001",
+      "FMB010",
+      "FMB110",
+      "FMB120",
+      "FMB122",
+      "FMB125",
+      "FMB130",
+      "FMB140",
+      "FMB202",
+      "FMB204",
+      "FMB206",
+      "FMB900",
+      "FMB920",
+      "FMB962",
+      "FMB964",
+      "FMC125",
+      "FMC130",
+      "FMM125",
+      "FMM130",
+      "FMU125",
+      "FMU130",
+      "MTB100"
+    ],
+    "min": 0,
+    "max": 65535,
+    "multiplier": 0.001,
+    "units": "mV",
     "group": "Permanent I/O elements"
   },
   {
@@ -538,13 +594,28 @@
     "models": [
       "FMB640",
       "FMC640",
+      "FMM640"
+    ],
+    "min": 0,
+    "max": 16777215,
+    "units": "min",
+    "group": "CAN adapters elements"
+  },
+  {
+    "id": 14,
+    "name": "Engine Worktime",
+    "bytes": "4",
+    "type": "Unsigned",
+    "models": [
+      "FMB640",
+      "FMC640",
       "FMC650",
       "FMM640",
       "FMM650"
     ],
     "min": 0,
     "max": 16777215,
-    "units": "min",
+    "units": "s",
     "group": "CAN adapters elements"
   },
   {
@@ -648,13 +719,28 @@
     "models": [
       "FMB640",
       "FMC640",
+      "FMM640"
+    ],
+    "min": 0,
+    "max": 16777215,
+    "units": "min",
+    "group": "CAN adapters elements"
+  },
+  {
+    "id": 15,
+    "name": "Engine Worktime (Counted)",
+    "bytes": "4",
+    "type": "Unsigned",
+    "models": [
+      "FMB640",
+      "FMC640",
       "FMC650",
       "FMM640",
       "FMM650"
     ],
     "min": 0,
     "max": 16777215,
-    "units": "min",
+    "units": "s",
     "group": "CAN adapters elements"
   },
   {
@@ -754,18 +840,30 @@
       "FMP100",
       "FMT100",
       "FMU125",
-      "GH5200",
       "MSP500",
-      "MTB100",
+      "MTB100"
+    ],
+    "min": -8000,
+    "max": 8000,
+    "units": "mG",
+    "group": "Permanent I/O elements"
+  },
+  {
+    "id": 17,
+    "name": "Axis X",
+    "bytes": "2",
+    "type": "Signed",
+    "models": [
+      "GH5200",
       "TFT100",
       "TMT250",
       "TST100"
     ],
     "min": -8000,
     "max": 8000,
-    "units": "mG",
-    "group": "Permanent I/O elements",
-    "multiplier": 0.001
+    "multiplier": 0.001,
+    "units": "G",
+    "group": "Permanent I/O elements"
   },
   {
     "id": 17,
@@ -819,18 +917,30 @@
       "FMP100",
       "FMT100",
       "FMU125",
-      "GH5200",
       "MSP500",
-      "MTB100",
+      "MTB100"
+    ],
+    "min": -8000,
+    "max": 8000,
+    "units": "mG",
+    "group": "Permanent I/O elements"
+  },
+  {
+    "id": 18,
+    "name": "Axis Y",
+    "bytes": "2",
+    "type": "Signed",
+    "models": [
+      "GH5200",
       "TFT100",
       "TMT250",
       "TST100"
     ],
     "min": -8000,
     "max": 8000,
-    "units": "mG",
-    "group": "Permanent I/O elements",
-    "multiplier": 0.001
+    "multiplier": 0.001,
+    "units": "G",
+    "group": "Permanent I/O elements"
   },
   {
     "id": 18,
@@ -901,18 +1011,30 @@
       "FMP100",
       "FMT100",
       "FMU125",
-      "GH5200",
       "MSP500",
-      "MTB100",
+      "MTB100"
+    ],
+    "min": -8000,
+    "max": 8000,
+    "units": "mG",
+    "group": "Permanent I/O elements"
+  },
+  {
+    "id": 19,
+    "name": "Axis Z",
+    "bytes": "2",
+    "type": "Signed",
+    "models": [
+      "GH5200",
       "TFT100",
       "TMT250",
       "TST100"
     ],
     "min": -8000,
     "max": 8000,
-    "units": "mG",
-    "group": "Permanent I/O elements",
-    "multiplier": 0.001
+    "multiplier": 0.001,
+    "units": "G",
+    "group": "Permanent I/O elements"
   },
   {
     "id": 20,
@@ -3107,6 +3229,48 @@
   },
   {
     "id": 56,
+    "name": "Absolute Fuel Rail Pressure",
+    "bytes": "2",
+    "type": "Unsigned",
+    "models": [
+      "FM3001",
+      "FMB001",
+      "FMB003",
+      "FMB010",
+      "FMB110",
+      "FMB120",
+      "FMB122",
+      "FMB125",
+      "FMB130",
+      "FMB140",
+      "FMB150",
+      "FMB202",
+      "FMB204",
+      "FMB206",
+      "FMB900",
+      "FMB920",
+      "FMB962",
+      "FMB964",
+      "FMC001",
+      "FMC125",
+      "FMC130",
+      "FMC150",
+      "FMM125",
+      "FMM130",
+      "FMM150",
+      "FMT100",
+      "FMU125",
+      "FMU130",
+      "MTB100"
+    ],
+    "min": 0,
+    "max": 65535,
+    "multiplier": 0.1,
+    "units": "kPa",
+    "group": "OBD elements"
+  },
+  {
+    "id": 56,
     "name": "Driver 1 Continuous Driving Time",
     "bytes": "2",
     "type": "Unsigned",
@@ -3793,6 +3957,22 @@
     "group": "Permanent I/O elements"
   },
   {
+    "id": 67,
+    "name": "Battery Voltage",
+    "bytes": "2",
+    "type": "Unsigned",
+    "models": [
+      "FMB640",
+      "FMC640",
+      "FMM640"
+    ],
+    "min": 0,
+    "max": 30000,
+    "multiplier": 0.001,
+    "units": "mV",
+    "group": "Permanent I/O elements"
+  },
+  {
     "id": 68,
     "name": "Battery Current",
     "bytes": "2",
@@ -3809,20 +3989,15 @@
       "FMB202",
       "FMB204",
       "FMB206",
-      "FMB640",
       "FMB920",
       "FMB962",
       "FMB964",
       "FMC001",
       "FMC125",
       "FMC130",
-      "FMC640",
-      "FMC650",
       "FMC800",
       "FMM125",
       "FMM130",
-      "FMM640",
-      "FMM650",
       "FMM800",
       "FMM80A",
       "FMT100",
@@ -3838,6 +4013,23 @@
     "max": 65535,
     "multiplier": 0.001,
     "units": "A",
+    "group": "Permanent I/O elements"
+  },
+  {
+    "id": 68,
+    "name": "Battery Current",
+    "bytes": "2",
+    "type": "Unsigned",
+    "models": [
+      "FMB640",
+      "FMC640",
+      "FMC650",
+      "FMM640",
+      "FMM650"
+    ],
+    "min": 0,
+    "max": 2400,
+    "units": "mA",
     "group": "Permanent I/O elements"
   },
   {
@@ -12998,14 +13190,26 @@
       "FMT100",
       "FMU125",
       "FMU130",
-      "MTB100",
-      "TFT100"
+      "MTB100"
     ],
     "min": 0,
     "max": 255,
     "units": "G or rad",
-    "group": "Eventual I/O elements",
-    "multiplier": 0.01
+    "group": "Eventual I/O elements"
+  },
+  {
+    "id": 254,
+    "name": "Green Driving Value",
+    "bytes": "1",
+    "type": "Unsigned",
+    "models": [
+      "TFT100"
+    ],
+    "min": 0,
+    "max": 1,
+    "multiplier": 0.01,
+    "units": "G|rad",
+    "group": "Eventual I/O elements"
   },
   {
     "id": 255,
