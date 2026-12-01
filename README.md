@@ -103,6 +103,16 @@ A damaged packet does not throw when it is still readable: the decoders return t
 
 `teltonika-codec/avl-ids` is generated from the Data Sending Parameters tables on the Teltonika wiki. The same IO id can mean different things on different device families (FMB, FMC, FMM, and so on), so `lookupAvlId()` returns every candidate entry and `describeIo()` accepts a model to prefer the right one. Without a model the first candidate is used and `candidates` tells you how ambiguous the id was. Unknown ids fall through to the raw value.
 
+## Updating the AVL ID list
+
+`src/avl-ids.json` is generated, not hand-edited. Save the Data Sending Parameters ID pages from [wiki.teltonika-gps.com](https://wiki.teltonika-gps.com/) as HTML into `wiki-cache/html/` (one file per device page, for example `FMB140_Teltonika_Data_Sending_Parameters_ID.html`), then run:
+
+```bash
+npm run avl-ids
+```
+
+Rows from different pages merge when the id, name, size and type match, and stay separate when their multiplier or units disagree.
+
 ## License
 
 MIT.
