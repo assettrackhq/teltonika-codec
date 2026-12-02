@@ -42,15 +42,14 @@ function decodeGps(reader: Reader): Gps {
   };
 }
 
-function decodeRecord(reader: Reader, codec: AvlCodec): AvlRecord {
+function decodeRecord(reader: Reader, codec: AvlCodec, warn: (message: string) => void): AvlRecord {
   const timestamp = new Date(Number(reader.u64()));
   const priority = reader.u8();
   const gps = decodeGps(reader);
   const eventIoId = codec === CODEC_8 ? reader.u8() : reader.u16();
   const generationType = codec === CODEC_16 ? reader.u8() : undefined;
   // Total IO element count, u16 in Codec 8 Extended; the per-width groups below are authoritative.
-  if (codec === CODEC_8E) reader.u16();
-  else reader.u8();
+  const declaredIo = codec === CODEC_8E ? reader.u16() : reader.u8();
   const io: IoElement[] = [];
   for (const width of [1, 2, 4, 8]) {
     const count = codec === CODEC_8E ? reader.u16() : reader.u8();
@@ -67,6 +66,9 @@ function decodeRecord(reader: Reader, codec: AvlCodec): AvlRecord {
       io.push({ id, size, value: reader.bytesOf(size) });
     }
   }
+  if (io.length !== declaredIo) {
+    warn(`IO element count ${declaredIo} does not match the ${io.length} elements parsed`);
+  }
   const record: AvlRecord = { timestamp, priority, gps, eventIoId, io };
   if (generationType !== undefined) record.generationType = generationType;
   return record;
@@ -80,7 +82,9 @@ function decodeDataField(data: Uint8Array, warnings: string[]): { codec: AvlCode
   const records: AvlRecord[] = [];
   for (let index = 0; index < declared; index++) {
     try {
-      records.push(decodeRecord(reader, codec));
+      records.push(
+        decodeRecord(reader, codec, (message) => warnings.push(`Record ${index + 1} of ${declared}: ${message}`)),
+      );
     } catch (error) {
       if (!(error instanceof RangeError)) throw error;
       warnings.push(`Packet ends inside record ${index + 1} of ${declared}`);
