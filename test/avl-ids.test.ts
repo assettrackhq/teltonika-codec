@@ -38,3 +38,31 @@ it('reports no candidates for an unknown id', () => {
   assert.equal(described.name, undefined);
   assert.equal(described.text, '7');
 });
+
+it('decodes an ASCII NX value such as the VIN 256 as text', () => {
+  const vin = new TextEncoder().encode('WVWZZZ1KZAW000001');
+  const described = describeIo({ id: 256, size: vin.length, value: vin });
+  assert.equal(described.name, 'VIN');
+  assert.equal(described.value, 'WVWZZZ1KZAW000001');
+  assert.equal(described.text, 'WVWZZZ1KZAW000001');
+});
+
+it('drops NUL padding from an ASCII NX value', () => {
+  const padded = new Uint8Array([0x41, 0x42, 0x43, 0x00, 0x00]);
+  assert.equal(describeIo({ id: 264, size: padded.length, value: padded }).value, 'ABC');
+});
+
+it('keeps a non-ASCII NX value as hex', () => {
+  const [entry] = lookupAvlId(385);
+  assert.equal(entry?.type, 'HEX');
+  const bytes = new Uint8Array([0x01, 0xab]);
+  assert.equal(describeIo({ id: 385, size: bytes.length, value: bytes }).value, '01AB');
+});
+
+it('prints an unknown NX value as hex', () => {
+  const bytes = new Uint8Array([0x12, 0x34]);
+  const described = describeIo({ id: 999999, size: bytes.length, value: bytes });
+  assert.equal(described.candidates, 0);
+  assert.equal(described.value, '1234');
+  assert.equal(described.text, '1234');
+});
