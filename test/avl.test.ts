@@ -125,3 +125,13 @@ it('decodes the IMEI login packet and answers it', () => {
 it('rejects a packet that is not an AVL codec', () => {
   assert.throws(() => decodeAvlTcp(hexToBytes(codec12.getinfo)), /Unsupported AVL codec id/);
 });
+
+it('warns when a record declares a different IO element count than it holds', () => {
+  // codec8.tcp2 declares 3 IO elements: byte 27 of the data field (after codec, count, timestamp, priority, GPS and event id).
+  const bytes = hexToBytes(codec8.tcp2);
+  bytes[8 + 27] = 4;
+  const packet = decodeAvlTcp(bytes);
+  assert.equal(packet.records.length, 1);
+  assert.equal(packet.records[0]?.io.length, 3);
+  assert.ok(packet.warnings.includes('Record 1 of 1: IO element count 4 does not match the 3 elements parsed'));
+});
