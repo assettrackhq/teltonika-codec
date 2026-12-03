@@ -45,6 +45,17 @@ function toHex(bytes: Uint8Array): string {
   return hex.toUpperCase();
 }
 
+/** Decodes ASCII bytes, dropping the NUL padding devices add to fixed-width text such as a VIN. */
+function asciiText(bytes: Uint8Array): string {
+  let text = '';
+  for (const byte of bytes) if (byte !== 0) text += String.fromCharCode(byte);
+  return text.trim();
+}
+
+function isAscii(type: string): boolean {
+  return type.trim().toLowerCase() === 'ascii';
+}
+
 function isSigned(type: string): boolean {
   const name = type.trim().toLowerCase();
   return name === 'signed' || name === 'singed';
@@ -70,7 +81,7 @@ function scale(value: number | bigint, multiplier: number | undefined): number |
   return typeof value === 'bigint' ? Number(value) * multiplier : value * multiplier;
 }
 
-/** Uses the first entry from lookupAvlId. Signed types reinterpret the raw unsigned value by its byte width; multiplier applies to numbers; values map gives the label; NX bytes become hex. */
+/** Uses the first entry from lookupAvlId. Signed types reinterpret the raw unsigned value by its byte width; multiplier applies to numbers; values map gives the label; NX bytes become text for ASCII entries and hex otherwise. */
 export function describeIo(
   io: { id: number; size: number; value: number | bigint | Uint8Array },
   model?: string,
@@ -79,14 +90,14 @@ export function describeIo(
   const entry = entries[0];
 
   if (entry === undefined) {
-    const raw = io.value instanceof Uint8Array ? String(io.value) : io.value;
+    const raw = io.value instanceof Uint8Array ? toHex(io.value) : io.value;
     return { id: io.id, value: raw, text: String(raw), candidates: 0 };
   }
 
   if (io.value instanceof Uint8Array) {
-    const hex = toHex(io.value);
-    const text = entry.units === undefined ? hex : `${hex} ${entry.units}`;
-    return { id: io.id, name: entry.name, value: hex, text, units: entry.units, candidates: entries.length };
+    const shown = isAscii(entry.type) ? asciiText(io.value) : toHex(io.value);
+    const text = entry.units === undefined ? shown : `${shown} ${entry.units}`;
+    return { id: io.id, name: entry.name, value: shown, text, units: entry.units, candidates: entries.length };
   }
 
   if (typeof io.value === 'string') {
