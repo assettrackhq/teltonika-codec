@@ -1,7 +1,7 @@
 // ABOUTME: Decodes Teltonika AVL packets (Codec 8, 8 Extended, 16) from TCP and UDP framing into src/types.ts shapes.
 // ABOUTME: Lenient on purpose: a broken packet returns the records that parsed plus a warning for each problem found.
 
-import { Reader } from './bytes.ts';
+import { Reader, latin1Text } from './bytes.ts';
 import { crc16 } from './crc.ts';
 import { CODEC_8, CODEC_8E, CODEC_16 } from './types.ts';
 import type { AvlCodec, AvlPacket, AvlRecord, Crc, Gps, ImeiPacket, IoElement } from './types.ts';
@@ -11,12 +11,6 @@ const TCP_HEADER = 12;
 
 function hex(value: number, width = 2): string {
   return value.toString(16).toUpperCase().padStart(width, '0');
-}
-
-function ascii(bytes: Uint8Array): string {
-  let out = '';
-  for (const byte of bytes) out += String.fromCharCode(byte);
-  return out;
 }
 
 function asAvlCodec(id: number): AvlCodec {
@@ -43,7 +37,9 @@ function decodeGps(reader: Reader): Gps {
 }
 
 function decodeRecord(reader: Reader, codec: AvlCodec, warn: (message: string) => void): AvlRecord {
-  const timestamp = new Date(Number(reader.u64()));
+  const millis = reader.u64();
+  const timestamp = new Date(Number(millis));
+  if (Number.isNaN(timestamp.getTime())) warn(`Record timestamp ${millis} ms is outside the range a Date can hold`);
   const priority = reader.u8();
   const gps = decodeGps(reader);
   const eventIoId = codec === CODEC_8 ? reader.u8() : reader.u16();
@@ -123,10 +119,10 @@ export function decodeAvlTcp(bytes: Uint8Array): AvlPacket {
   const { codec, records } = decodeDataField(data, warnings);
   let crc: Crc | undefined;
   if (reader.remaining >= 4) {
-    const expected = reader.u32() & 0xffff;
+    const expected = reader.u32();
     const actual = crc16(data);
     crc = { expected, actual, ok: expected === actual };
-    if (!crc.ok) warnings.push(`CRC mismatch: packet says 0x${hex(expected, 4)}, computed 0x${hex(actual, 4)}`);
+    if (!crc.ok) warnings.push(`CRC mismatch: packet says 0x${hex(expected, expected > 0xffff ? 8 : 4)}, computed 0x${hex(actual, 4)}`);
   } else {
     warnings.push('Packet ends before the CRC');
   }
@@ -151,7 +147,7 @@ export function decodeAvlUdp(bytes: Uint8Array): AvlPacket {
   reader.u8();
   const avlPacketId = reader.u8();
   const imeiLength = reader.u16();
-  const imei = ascii(reader.bytesOf(Math.min(imeiLength, reader.remaining)));
+  const imei = latin1Text(reader.bytesOf(Math.min(imeiLength, reader.remaining)));
   if (!/^\d{15}$/.test(imei)) warnings.push(`IMEI "${imei}" is not 15 digits`);
   if (reader.remaining === 0) throw new Error('AVL UDP packet has no data field');
   const { codec, records } = decodeDataField(bytes.subarray(reader.pos), warnings);
@@ -170,15 +166,22 @@ export function decodeImei(bytes: Uint8Array): ImeiPacket {
   if (declaredLength !== available) {
     warnings.push(`IMEI length is ${declaredLength} but ${available} bytes follow the length field`);
   }
-  const imei = ascii(reader.bytesOf(Math.min(declaredLength, available)));
+  const imei = latin1Text(reader.bytesOf(Math.min(declaredLength, available)));
   if (!/^\d{15}$/.test(imei)) warnings.push(`IMEI "${imei}" is not 15 digits`);
   return { kind: 'imei', imei, warnings };
+}
+
+function recordCount(count: number): number {
+  if (!Number.isInteger(count) || count < 0 || count > 255) {
+    throw new RangeError(`Record count must be an integer from 0 to 255, got ${count}`);
+  }
+  return count;
 }
 
 /** TCP ACK: number of accepted records as a 4-byte big-endian count. */
 export function encodeTcpAck(count: number): Uint8Array {
   const out = new Uint8Array(4);
-  new DataView(out.buffer).setUint32(0, count);
+  new DataView(out.buffer).setUint32(0, recordCount(count));
   return out;
 }
 
@@ -190,7 +193,7 @@ export function encodeUdpAck(packetId: number, avlPacketId: number, count: numbe
   view.setUint16(2, packetId);
   out[4] = 0x01;
   out[5] = avlPacketId & 0xff;
-  out[6] = count & 0xff;
+  out[6] = recordCount(count);
   return out;
 }
 

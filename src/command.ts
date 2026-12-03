@@ -1,7 +1,7 @@
 // ABOUTME: Encodes and decodes Teltonika GPRS command packets (Codec 12, 13 and 14).
 // ABOUTME: Encoding builds server commands; decoding is lenient and reports problems in `warnings`.
 
-import { Reader, bytesToHex } from './bytes.ts';
+import { Reader, bytesToHex, latin1Text } from './bytes.ts';
 import { crc16 } from './crc.ts';
 import { CODEC_12, CODEC_13, CODEC_14 } from './types.ts';
 import type { CommandCodec, CommandPacket, Crc } from './types.ts';
@@ -24,11 +24,6 @@ function latin1Bytes(text: string): Uint8Array {
   return out;
 }
 
-function latin1Text(bytes: Uint8Array): string {
-  let text = '';
-  for (const b of bytes) text += String.fromCharCode(b);
-  return text;
-}
 
 function imeiToBytes(imei: string): Uint8Array {
   if (!/^\d{15}$/.test(imei)) throw new Error(`IMEI must be 15 digits, got "${imei}"`);
@@ -52,6 +47,7 @@ function concat(a: Uint8Array, b: Uint8Array): Uint8Array {
 /** Builds a Codec 12 (default) or Codec 14 command packet of type 0x05. */
 export function encodeCommand(text: string, options: EncodeCommandOptions = {}): Uint8Array {
   const codec = options.codec ?? 12;
+  if (codec !== 12 && codec !== 14) throw new Error(`Commands are encoded as Codec 12 or 14, got ${String(codec)}`);
   const body = latin1Bytes(text);
   const fullBody = codec === 14 ? concat(imeiToBytes(options.imei ?? ''), body) : body;
 
@@ -147,6 +143,8 @@ export function decodeCommand(bytes: Uint8Array): CommandPacket {
     }
   } else if (codec === CODEC_14) {
     if (body.length >= 8) {
+      const raw = bytesToHex(body.subarray(0, 8));
+      if (!/^0\d{15}$/.test(raw)) warnings.push(`Codec 14 IMEI field is 0x${raw}, expected 0 followed by 15 decimal digits`);
       imei = imeiFromBytes(body.subarray(0, 8));
       payload = body.subarray(8);
     } else {

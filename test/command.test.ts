@@ -52,3 +52,13 @@ it('reports a CRC mismatch as a warning instead of throwing', () => {
   assert.equal(packet.crc.ok, false);
   assert.ok(packet.warnings.some((warning) => warning.includes('CRC mismatch')));
 });
+
+it('refuses to encode a codec other than 12 or 14', () => {
+  assert.throws(() => encodeCommand('getinfo', { codec: 13 as 12 }), /Codec 12 or 14/);
+});
+
+it('warns when the Codec 14 IMEI field does not start with a zero nibble', () => {
+  const bytes = encodeCommand('getinfo', { codec: 14, imei: '352093081452251' });
+  bytes[15] = 0x93;
+  assert.ok(decodeCommand(bytes).warnings.some((w) => w.startsWith('Codec 14 IMEI field is 0x93')));
+});

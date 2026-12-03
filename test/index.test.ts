@@ -67,3 +67,7 @@ it('accepts bytes and rejects input that is not a Teltonika packet', () => {
   assert.equal(decode(bytes).kind, 'imei');
   assert.throws(() => decode('DEADBEEF'), /Not a Teltonika packet/);
 });
+
+it('says the input is empty instead of describing framings', () => {
+  assert.throws(() => decode(''), /the input is empty/);
+});

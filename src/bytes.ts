@@ -17,6 +17,13 @@ export function bytesToHex(bytes: Uint8Array): string {
   return s.toUpperCase();
 }
 
+/** One character per byte (latin1), control characters kept. */
+export function latin1Text(bytes: Uint8Array): string {
+  let text = '';
+  for (const b of bytes) text += String.fromCharCode(b);
+  return text;
+}
+
 export class Reader {
   readonly bytes: Uint8Array;
   readonly view: DataView;

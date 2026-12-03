@@ -18,7 +18,7 @@ If you would rather not write code, the same decoder runs online at [theassettra
 npm i teltonika-codec
 ```
 
-Zero dependencies. Node.js 20 or newer, or any modern browser.
+Zero dependencies. Node.js 20.10 or newer, or any modern browser.
 
 ## Usage
 
@@ -101,7 +101,7 @@ A damaged packet does not throw when it is still readable: the decoders return t
 
 ## AVL IDs
 
-`teltonika-codec/avl-ids` is generated from the Data Sending Parameters tables on the Teltonika wiki. The same IO id can mean different things on different device families (FMB, FMC, FMM, and so on), so `lookupAvlId()` returns every candidate entry and `describeIo()` accepts a model to prefer the right one. Without a model the first candidate is used and `candidates` tells you how ambiguous the id was. Unknown ids fall through to the raw value.
+`teltonika-codec/avl-ids` is generated from the Data Sending Parameters tables on the Teltonika wiki. The same IO id can mean different things on different device families (FMB, FMC, FMM, and so on), so `lookupAvlId()` returns every candidate entry and `describeIo()` accepts a model to prefer the right one. Among equally ranked candidates the one whose byte width matches the element wins; otherwise the most widely used one is taken, and `candidates` tells you how ambiguous the id was. Unknown ids fall through to the raw value.
 
 ## Updating the AVL ID list
 

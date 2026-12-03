@@ -135,3 +135,25 @@ it('warns when a record declares a different IO element count than it holds', ()
   assert.equal(packet.records[0]?.io.length, 3);
   assert.ok(packet.warnings.includes('Record 1 of 1: IO element count 4 does not match the 3 elements parsed'));
 });
+
+it('warns when a record timestamp does not fit in a Date', () => {
+  const bytes = hexToBytes(codec8.tcp2);
+  bytes[10] = 0xff;
+  const packet = decodeAvlTcp(bytes);
+  assert.ok(Number.isNaN(packet.records[0]?.timestamp.getTime()));
+  assert.ok(packet.warnings.some((w) => /timestamp .* outside the range a Date can hold/.test(w)));
+});
+
+it('reports a CRC field with nonzero upper bytes as a mismatch', () => {
+  const bytes = hexToBytes(codec8.tcp2);
+  bytes[bytes.length - 4] = 0x01;
+  const packet = decodeAvlTcp(bytes);
+  assert.equal(packet.crc?.ok, false);
+});
+
+it('refuses ACK record counts outside 0-255', () => {
+  for (const count of [-1, 256, 1.5]) {
+    assert.throws(() => encodeTcpAck(count), RangeError);
+    assert.throws(() => encodeUdpAck(1, 1, count), RangeError);
+  }
+});

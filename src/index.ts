@@ -37,6 +37,7 @@ function allDigits(bytes: Uint8Array): boolean {
 /** Decodes any Teltonika packet from hex or bytes, detecting AVL TCP, AVL UDP, IMEI login and command framing. */
 export function decode(input: string | Uint8Array, options: DecodeOptions = {}): Packet {
   const bytes = typeof input === 'string' ? hexToBytes(input) : input;
+  if (bytes.length === 0) throw new Error('Not a Teltonika packet: the input is empty');
   const transport = options.transport;
   if (transport === 'udp') return decodeAvlUdp(bytes);
 

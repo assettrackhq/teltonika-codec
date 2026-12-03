@@ -1,6 +1,6 @@
 {
   "name": "teltonika-codec",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Decode and encode the Teltonika protocol: Codec 8, 8 Extended and 16 AVL data, Codec 12, 13 and 14 GPRS commands, TCP and UDP framing, CRC-16, and the AVL ID list. Zero dependencies, works in Node.js and the browser.",
   "license": "MIT",
   "author": "Asset Track <info@theassettrack.com> (https://theassettrack.com/)",
@@ -24,7 +24,7 @@
     "dist"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=20.10"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

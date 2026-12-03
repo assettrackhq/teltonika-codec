@@ -65,6 +65,16 @@ function minMax(html: string | undefined): number | string | undefined {
   return numeric(text) ?? text;
 }
 
+/** The wiki misspells the type on some pages ("Unsinged", "Unisgned", "Singed"); describeIo matches on the canonical names. */
+function normaliseType(text: string): string {
+  const lower = text.toLowerCase();
+  if (/^un[signed]{4,6}$/.test(lower) || lower === 'unsigned long int') return 'Unsigned';
+  if (lower === 'signed' || lower === 'singed') return 'Signed';
+  if (lower === 'ascii') return 'ASCII';
+  if (lower === 'hex') return 'HEX';
+  return text;
+}
+
 function expandIds(html: string | undefined): number[] {
   const text = clean(html ?? '');
   if (/^\d+$/.test(text)) return [Number(text)];
@@ -132,6 +142,7 @@ function rowCells(row: string): string[] {
 }
 
 const byKey = new Map<string, AvlIdEntry>();
+const rowCount = new Map<AvlIdEntry, number>();
 let skippedRows = 0;
 
 const files = readdirSync(htmlDir)
@@ -157,14 +168,14 @@ for (const file of files) {
 
       const name = clean(cells[1] ?? '');
       const bytes = clean(cells[2] ?? '');
-      const type = clean(cells[3] ?? '');
+      const type = normaliseType(clean(cells[3] ?? ''));
       const min = minMax(cells[4]);
       const max = minMax(cells[5]);
       const multiplier = numeric(cells[6]);
       const units = optionalText(cells[7]);
       const values = parseValues(cells[8] ?? '');
       const models = parseModels(cells[9], model);
-      const group = cells.length > 10 ? optionalText(cells[10]) : undefined;
+      const group = cells.length > 10 ? optionalText(cells[10]?.replace(/®/g, ' ')) : undefined;
 
       for (const id of ids) {
         // Rows merge across device pages unless their scaling contradicts (e.g. Axis X is mG on FMB, 0.001 G on TFT100).
@@ -185,7 +196,9 @@ for (const file of files) {
           if (values !== undefined) entry.values = values;
           if (group !== undefined) entry.group = group;
           byKey.set(key, entry);
+          rowCount.set(entry, 1);
         } else {
+          rowCount.set(existing, (rowCount.get(existing) ?? 0) + 1);
           existing.models = [...new Set([...existing.models, ...models])].sort((a, b) =>
             a < b ? -1 : a > b ? 1 : 0,
           );
@@ -201,7 +214,17 @@ for (const file of files) {
   }
 }
 
-const entries = [...byKey.values()].sort((a, b) => {
+// Some pages copy a row with a typo (FMC150 gives Number of DTC as ASCII and a 0.1 multiplier for fuel rail
+// pressure where every other page says Unsigned and 10). Entries that end up with the same name, group and
+// device list describe the same row, so keep the one most rows agree on.
+const kept = new Map<string, AvlIdEntry>();
+for (const entry of byKey.values()) {
+  const key = `${entry.id}|${entry.name}|${entry.group ?? ''}|${entry.models.join(',')}`;
+  const other = kept.get(key);
+  if (other === undefined || (rowCount.get(entry) ?? 0) > (rowCount.get(other) ?? 0)) kept.set(key, entry);
+}
+
+const entries = [...kept.values()].sort((a, b) => {
   if (a.id !== b.id) return a.id - b.id;
   if (a.name !== b.name) return a.name < b.name ? -1 : 1;
   if (a.bytes !== b.bytes) return a.bytes < b.bytes ? -1 : 1;

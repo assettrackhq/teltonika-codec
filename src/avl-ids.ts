@@ -24,10 +24,15 @@ export function lookupAvlId(id: number, model?: string): AvlIdEntry[] {
   // Without a model, the entry shared by the most models (usually the FMB family) comes first.
   const entries = avlIds.filter((entry) => entry.id === id).sort((a, b) => b.models.length - a.models.length);
   if (model === undefined) return entries;
-  const wanted = model.toLowerCase();
   return entries
-    .filter((entry) => entry.models.some((name) => name.toLowerCase() === wanted))
-    .concat(entries.filter((entry) => !entry.models.some((name) => name.toLowerCase() === wanted)));
+    .filter((entry) => listsModel(entry, model))
+    .concat(entries.filter((entry) => !listsModel(entry, model)));
+}
+
+function listsModel(entry: AvlIdEntry, model: string | undefined): boolean {
+  if (model === undefined) return false;
+  const wanted = model.toLowerCase();
+  return entry.models.some((name) => name.toLowerCase() === wanted);
 }
 
 export interface DescribedIo {
@@ -81,13 +86,16 @@ function scale(value: number | bigint, multiplier: number | undefined): number |
   return typeof value === 'bigint' ? Number(value) * multiplier : value * multiplier;
 }
 
-/** Uses the first entry from lookupAvlId. Signed types reinterpret the raw unsigned value by its byte width; multiplier applies to numbers; values map gives the label; NX bytes become text for ASCII entries and hex otherwise. */
+/** Uses the first entry from lookupAvlId, skipping ahead to one whose byte width matches the element when the model ranks them equally. Signed types reinterpret the raw unsigned value by its byte width; multiplier applies to numbers; values map gives the label; NX bytes become text for ASCII entries and hex otherwise. */
 export function describeIo(
   io: { id: number; size: number; value: number | bigint | Uint8Array },
   model?: string,
 ): DescribedIo {
   const entries = lookupAvlId(io.id, model);
-  const entry = entries[0];
+  const first = entries[0];
+  const entry =
+    first &&
+    (entries.find((e) => listsModel(e, model) === listsModel(first, model) && e.bytes === String(io.size)) ?? first);
 
   if (entry === undefined) {
     const raw = io.value instanceof Uint8Array ? toHex(io.value) : io.value;

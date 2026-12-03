@@ -66,3 +66,16 @@ it('prints an unknown NX value as hex', () => {
   assert.equal(described.value, '1234');
   assert.equal(described.text, '1234');
 });
+
+it('prefers the candidate whose byte width matches the element', () => {
+  assert.equal(describeIo({ id: 463, size: 4, value: 1 }).name, 'BLE 1 Custom #2');
+  assert.equal(describeIo({ id: 463, size: 2, value: 1 }).name, 'BLE1 EYE sensor lost alarm');
+});
+
+it('keeps the value most wiki pages agree on when one page has a typo', () => {
+  assert.deepEqual(
+    lookupAvlId(56, 'FMB920').map((e) => e.multiplier),
+    [10, undefined],
+  );
+  assert.equal(lookupAvlId(30, 'FMB920')[0]?.type, 'Unsigned');
+});
